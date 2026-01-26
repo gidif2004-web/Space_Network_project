@@ -1,0 +1,2 @@
+class BrokenConnectionError(Exception):
+    pass
