@@ -54,7 +54,7 @@ def attempt_transmission(packet):
 
 
 
-my_network = SpaceNetwork(level=4)
+my_network = SpaceNetwork(level=5)
 sat1 = Satellite("sat1", 100)
 sat2 = Satellite("sat2", 200)
 sat3 = Satellite("sat3", 300)
