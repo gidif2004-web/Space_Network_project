@@ -51,20 +51,38 @@ def attempt_transmission(packet):
             raise BrokenConnectionError()
              
 
+def smart_send_packet(packet, satellites):
+    corrent = packet.receiver
+    start = packet.sender
+    middle_packet = None
+    while corrent.distance_from_earth > start.distance_from_earth :
+        best = None
+        for sat in satellites:
+            dist =  corrent.distance_from_earth - sat.distance_from_earth 
+            if dist > 0 and dist <= 150:
+                if best is None or dist > corrent.distance_from_earth - best.distance_from_earth:
+                    best = sat
+        if best is None:
+            return
+        if middle_packet is None:
+            middle_packet = Packet(packet, best, corrent)
+        else:
+            middle_packet = RelayPacket(middle_packet, best, corrent)
+        corrent = best
+    attempt_transmission(middle_packet)
 
 
 
-my_network = SpaceNetwork(level=4)
+
+my_network = SpaceNetwork(level=6)
 sat1 = Satellite("sat1", 100)
-sat2 = Satellite("sat2", 200)
-sat3 = Satellite("sat3", 300)
-sat4 = Satellite("sat4", 400)
+sat2 = Satellite("sat2", 150)
+sat3 = Satellite("sat3", 200)
+sat4 = Satellite("sat4", 250)
+sat5 = Satellite("sat5", 400)
 earth1 = EarthStation("earth1")
-p_final = Packet("hello from earth!!", sat3, sat4)
-p_sat2_to_sat4 = RelayPacket(p_final, sat2, sat3)
-p_sat1_to_sat4 = RelayPacket(p_sat2_to_sat4, sat1, sat2)
-p_earth_to_sat4 = RelayPacket(p_sat1_to_sat4, earth1, sat1)
+p_final = Packet("hello from earth!!", earth1, sat5)
 try:
-    attempt_transmission(p_earth_to_sat4)
+    smart_send_packet(p_final, [earth1,sat1, sat2, sat3, sat4, sat5])
 except BrokenConnectionError:
     print("Transmission failed")
