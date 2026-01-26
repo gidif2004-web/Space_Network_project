@@ -57,10 +57,14 @@ def attempt_transmission(packet):
 my_network = SpaceNetwork(level=4)
 sat1 = Satellite("sat1", 100)
 sat2 = Satellite("sat2", 200)
+sat3 = Satellite("sat3", 300)
+sat4 = Satellite("sat4", 400)
 earth1 = EarthStation("earth1")
-p_final = Packet(data = "hello from earth!!", sender=sat1, receiver=sat2)
-p_earth_to_sat1 = RelayPacket(p_final, earth1, sat1)
+p_final = Packet("hello from earth!!", sat3, sat4)
+p_sat2_to_sat4 = RelayPacket(p_final, sat2, sat3)
+p_sat1_to_sat4 = RelayPacket(p_sat2_to_sat4, sat1, sat2)
+p_earth_to_sat4 = RelayPacket(p_sat1_to_sat4, earth1, sat1)
 try:
-    attempt_transmission(p_earth_to_sat1)
+    attempt_transmission(p_earth_to_sat4)
 except BrokenConnectionError:
     print("Transmission failed")
